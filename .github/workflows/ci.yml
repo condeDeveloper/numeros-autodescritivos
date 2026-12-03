@@ -1,0 +1,48 @@
+name: testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ${{ matrix.so }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        so: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: "testes"
+        run: dotnet test testes/Autodescritivos.Testes/Autodescritivos.Testes.csproj -c Release --nologo -v q --filter "Category!=Pesado"
+
+      - name: "Os autodescritivos de cada base ate 36"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- fixos 36
+
+      - name: "Os ciclos do mapa de descrever, base ate 40"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- ciclos 40
+
+      - name: "Juiz: todos os numeros de b algarismos ate a base 7"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- juiz 7
+
+  pesado:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: "Ciclos ate a base 60 e o juiz na base 8"
+        run: dotnet test testes/Autodescritivos.Testes/Autodescritivos.Testes.csproj -c Release --nologo -v q --filter "Category=Pesado"
